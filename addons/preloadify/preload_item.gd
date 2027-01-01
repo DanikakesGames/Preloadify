@@ -162,11 +162,26 @@ static func _add_scene(items: Array[PreloadItem], scene: PackedScene, entry: Pre
 				inside.add_child(child)
 			root.free()
 			root = inside
+		if look != looks[0] and !entry.run_scripts:
+			_drop_2d(root)
 		var drawn := {}
-		for part in everything_in(root):
+		var parts := everything_in(root)
+		for part in parts:
 			_quieten(part, entry.run_scripts)
+		for part in parts:
 			_dress(part, look, drawn)
 		items.append(PreloadItem.new(root))
+
+
+## Takes the menus and other 2D parts out of a copy. Overlays and the rest only change 3D parts, so the first copy
+## has already drawn these.
+static func _drop_2d(root: Node) -> void:
+	for child in root.get_children():
+		if child is CanvasItem or child is CanvasLayer or child is Viewport:
+			root.remove_child(child)
+			child.free()
+		else:
+			_drop_2d(child)
 
 
 static func everything_in(root: Node) -> Array[Node]:
@@ -180,7 +195,9 @@ static func _quieten(part: Node, run_scripts: bool) -> void:
 	if !run_scripts and part.get_script() != null:
 		# Signals set up in the scene would call functions that are gone
 		for connection in part.get_incoming_connections():
-			(connection["signal"] as Signal).disconnect(connection["callable"])
+			# Godot's own ones, such as a container's to what's in it, aren't saved in the scene and have to stay
+			if connection["flags"] & CONNECT_PERSIST:
+				(connection["signal"] as Signal).disconnect(connection["callable"])
 		part.set_script(null)
 	if part is AudioStreamPlayer or part is AudioStreamPlayer2D or part is AudioStreamPlayer3D or part is VideoStreamPlayer:
 		part.set("autoplay", false)
@@ -221,6 +238,9 @@ static func _dress(part: Node, look: Array, drawn: Dictionary) -> void:
 	if part is not GeometryInstance3D:
 		return
 	var geometry := part as GeometryInstance3D
+	# A script that was just stopped may have given the renderer a material that went with it. These put back the node's own.
+	geometry.material_override = geometry.material_override
+	geometry.material_overlay = geometry.material_overlay
 	geometry.extra_cull_margin = CULL_MARGIN
 	geometry.visibility_range_begin = 0.0
 	geometry.visibility_range_end = 0.0
@@ -246,7 +266,12 @@ static func _dress(part: Node, look: Array, drawn: Dictionary) -> void:
 		geometry.material_overlay = look[0]
 		Preloadify._keep_shader(look[0])
 	if look[1] != null:
-		geometry.material_override = look[1]
+		if geometry is MeshInstance3D and geometry.material_override == null and (geometry as MeshInstance3D).mesh != null:
+			# Godot logs errors when a skinned mesh's whole material is swapped like this as it's made
+			for surface in (geometry as MeshInstance3D).mesh.get_surface_count():
+				(geometry as MeshInstance3D).set_surface_override_material(surface, look[1])
+		else:
+			geometry.material_override = look[1]
 		Preloadify._keep_shader(look[1])
 	if look[2]:
 		geometry.transparency = maxf(geometry.transparency, 0.5)

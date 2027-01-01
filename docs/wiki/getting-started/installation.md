@@ -7,7 +7,7 @@
 
 ## Install
 
-1. [Download Preloadify](https://github.com/DanikakesGames/Preloadify/archive/refs/heads/main.zip) from GitHub and unzip it.
+1. [Download Preloadify](https://danikakes.itch.io/preloadify) from itch.io and unzip it.
 2. Copy the `addons/preloadify/` folder into your Godot project.
 3. In Godot, open **Project > Project Settings > Plugins** and enable **Preloadify**.
 

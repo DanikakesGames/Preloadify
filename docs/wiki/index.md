@@ -6,7 +6,7 @@ The first time Godot draws something new, it often has to build a shader for it,
 while it does. Preloadify draws everything once behind your loading screen instead, where nobody minds the wait. Make a
 list, drop your files and folders on it, and run it with one line of code.
 
-[Download Preloadify](https://github.com/DanikakesGames/Preloadify/archive/refs/heads/main.zip){ .md-button .md-button--primary } [Contribute](https://github.com/DanikakesGames/Preloadify){ .md-button } [More plugins](https://danikakes.dev/){ .md-button }
+[Download Preloadify](https://danikakes.itch.io/preloadify){ .md-button .md-button--primary } [Contribute](https://github.com/DanikakesGames/Preloadify){ .md-button } [More plugins](https://danikakes.dev/){ .md-button }
 
 Preloadify is free and open source under the MIT Licence.
 

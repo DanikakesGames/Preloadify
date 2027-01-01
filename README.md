@@ -15,7 +15,7 @@ while it does. Preloadify draws everything once behind your loading screen inste
 
 ## Getting started
 
-1. [Download it](https://github.com/DanikakesGames/Preloadify/archive/refs/heads/main.zip), copy `addons/preloadify` into your project, and turn it on in Project Settings > Plugins
+1. [Download it](https://danikakes.itch.io/preloadify), copy `addons/preloadify` into your project, and turn it on in Project Settings > Plugins
 2. Make a new `PreloadList` resource in the FileSystem dock
 3. Select it and press **Scan Project**, or drop your own files and folders on it
 
@@ -43,7 +43,7 @@ settings, Godot may still need to build something new. You can run the list agai
 
 ## Try the demo
 
-Get the demo zip from the [latest release](https://github.com/DanikakesGames/Preloadify/releases/latest), unzip it, open it in Godot
+Get the demo zip from [itch.io](https://danikakes.itch.io/preloadify), unzip it, open it in Godot
 and press play. You can start it with or without preloading and see the difference.
 
 ## License
