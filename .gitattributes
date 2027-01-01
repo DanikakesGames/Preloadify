@@ -3,5 +3,6 @@
 
 # Only include the plugin folder when downloading from the Asset Library.
 /**                     export-ignore
+/addons                 !export-ignore
 /addons/preloadify      !export-ignore
 /addons/preloadify/**   !export-ignore
