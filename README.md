@@ -43,7 +43,8 @@ settings, Godot may still need to build something new. You can run the list agai
 
 ## Try the demo
 
-Clone this repo, open it in Godot and press play. You can start it with or without preloading and see the difference.
+Get the demo zip from the [latest release](https://github.com/DanikakesGames/Preloadify/releases/latest), unzip it, open it in Godot
+and press play. You can start it with or without preloading and see the difference.
 
 ## License
 

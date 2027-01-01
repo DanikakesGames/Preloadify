@@ -1,0 +1,78 @@
+# Builds the release downloads and publishes a GitHub release when a version tag is pushed.
+# Tag must match plugin.cfg: git tag v1.1.0 && git push origin v1.1.0
+# The release carries the two itch.io uploads and the fields the Godot Asset Store form asks for.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the version from plugin.cfg
+        id: ver
+        run: |
+          version=$(sed -n 's/^version="\(.*\)"$/\1/p' addons/preloadify/plugin.cfg)
+          if [ -z "$version" ]; then echo "no version in plugin.cfg"; exit 1; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF" == refs/tags/* && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "tag $GITHUB_REF_NAME does not match plugin.cfg version $version"; exit 1
+          fi
+
+      - name: Build the plugin and demo downloads
+        run: |
+          mkdir -p dist
+          zip -qr "dist/preloadify-${{ steps.ver.outputs.version }}.zip" addons/preloadify
+          mkdir -p demo-stage/addons
+          cp project.godot LICENSE README.md demo-stage/
+          cp -r addons/preloadify demo-stage/addons/
+          cp -r demo demo-stage/
+          (cd demo-stage && zip -qr "../dist/preloadify-demo-${{ steps.ver.outputs.version }}.zip" .)
+
+      - name: Write the release notes
+        run: |
+          version="${{ steps.ver.outputs.version }}"
+          {
+            echo "## Preloadify $version"
+            echo
+            awk -v h="## $version" 'index($0,h)==1{f=1;next} /^## /{if(f)exit} f{print}' docs/wiki/changelog.md
+            echo
+            echo "### Downloads"
+            echo
+            echo "- \`preloadify-$version.zip\`: the plugin folder, to drop into a project's \`addons/\`"
+            echo "- \`preloadify-demo-$version.zip\`: the demo project, with the plugin inside, opens and runs in Godot"
+            echo
+            echo "### Godot Asset Store submission"
+            echo
+            echo "- Repository: https://github.com/DanikakesGames/Preloadify"
+            echo "- Commit: $GITHUB_SHA"
+            echo "- Icon: https://raw.githubusercontent.com/DanikakesGames/Preloadify/$GITHUB_SHA/store/icon.png"
+            echo "- Preview: https://raw.githubusercontent.com/DanikakesGames/Preloadify/$GITHUB_SHA/store/preview.png"
+            echo "- Documentation: https://preloadify.danikakes.dev/"
+            echo "- License: MIT"
+            echo "- Godot version: 4.4+"
+          } > dist/notes.md
+
+      - name: Upload the builds (manual runs)
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: preloadify-${{ steps.ver.outputs.version }}
+          path: dist/*.zip
+
+      - name: Publish the release (tag runs)
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.zip \
+            --title "Preloadify ${{ steps.ver.outputs.version }}" \
+            --notes-file dist/notes.md
