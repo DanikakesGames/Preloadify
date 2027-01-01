@@ -5,6 +5,8 @@ extends Node
 ## How far along it is, from 0 to 1, and the asset it just finished
 signal progressed(ratio: float, asset: String)
 signal finished
+## Sent before each thing is drawn, when debug is on
+signal drawing(asset: String)
 
 ## How many files load at the same time
 const LOADING_AT_ONCE := 8
@@ -16,6 +18,10 @@ var list: PreloadList
 var extra_paths := PackedStringArray()
 ## Files that couldn't be loaded
 var failed := PackedStringArray()
+## Draws one thing at a time, up close, so that get_picture() is worth showing. Set it right after Preloadify.start().
+var debug := false
+## How long each thing stays in view when debug is on
+var debug_seconds := 0.3
 
 ## What to load, in order: [path, entry], with a null entry for extra_paths
 var _queue: Array = []
@@ -37,9 +43,10 @@ func _run() -> void:
 	if list != null and DisplayServer.get_name() != "headless":
 		_stage = PreloadStage.new()
 		_stage.list = list
+		_stage.close_up = debug
 		add_child(_stage)
 	var waiting: Array[PreloadItem] = []
-	var batch := maxi(list.batch_size, 1) if list != null else 1
+	var batch := maxi(list.batch_size, 1) if list != null and !debug else 1
 	while !_queue.is_empty():
 		# Each file is asked for once: asking again leaks
 		while _requested < mini(LOADING_AT_ONCE, _queue.size()):
@@ -59,7 +66,9 @@ func _run() -> void:
 			if _stage != null and entry != null:
 				waiting.append_array(PreloadItem.make(resource, entry, list))
 		while waiting.size() >= batch or (_queue.is_empty() and !waiting.is_empty()):
-			await _stage.draw(waiting.slice(0, batch))
+			if debug:
+				drawing.emit(next[0])
+			await _stage.draw(waiting.slice(0, batch), debug_seconds if debug else 0.0)
 			waiting = waiting.slice(batch)
 		progressed.emit(float(_done) / _total, next[0])
 	if _stage != null:
@@ -67,6 +76,18 @@ func _run() -> void:
 	progressed.emit(1.0, "")
 	finished.emit()
 	queue_free()
+
+
+## What's being drawn right now, or null when nothing is
+func get_picture() -> Texture2D:
+	return _stage.get_picture() if _stage != null else null
+
+
+## How many shaders Godot has built since the game started. Always 0 in the Compatibility renderer, which doesn't count.
+static func count_shaders() -> int:
+	return (_built() + RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_CANVAS)
+			+ RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_MESH)
+			+ RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SURFACE))
 
 
 func _fill_queue() -> void:

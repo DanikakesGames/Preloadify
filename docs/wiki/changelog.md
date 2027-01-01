@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0
+
+- **Debug view.** Watch each asset as it preloads and see how many shaders it built
+
 ## 1.0.0
 
 - **First release.** Load assets and build their shaders behind a loading screen, in 2D and 3D

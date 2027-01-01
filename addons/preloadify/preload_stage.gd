@@ -6,6 +6,8 @@ extends Node
 const SIZE := Vector2i(512, 512)
 
 var list: PreloadList
+## Moves the camera to fit each thing, for the debug view
+var close_up := false
 
 var _view: SubViewport
 var _camera: Camera3D
@@ -18,6 +20,8 @@ var _light_2d: PointLight2D
 func _ready() -> void:
 	_view = _make_view()
 	_match_window(_view, get_tree().root)
+	if close_up:
+		_view.size = SIZE * 2
 	_view.own_world_3d = true
 	_camera = _view.get_camera_3d()
 	_environment = list.environment
@@ -35,21 +39,70 @@ func _ready() -> void:
 			_clear_view.world_3d = _view.find_world_3d()
 
 
-## Draws `items` for a few frames, then frees them
-func draw(items: Array[PreloadItem]) -> void:
+func get_picture() -> Texture2D:
+	return _view.get_texture()
+
+
+## Draws `items` for a few frames, or for `seconds` if that's longer, then frees them
+func draw(items: Array[PreloadItem], seconds := 0.0) -> void:
+	var started := Time.get_ticks_msec()
 	for item in items:
 		_view.add_child(item.node)
 		item.shown()
 		if item.environment != null:
 			_camera.environment = item.environment
+		if close_up:
+			_fit_3d(item.node)
+			_fit_2d(item.node)
 	for frame in maxi(list.frames, 2):
 		# Lit from halfway, so 2D things are drawn both unlit and lit
 		_light_2d.enabled = list.lights_2d and frame >= maxi(list.frames, 2) / 2
+		await RenderingServer.frame_post_draw
+	while Time.get_ticks_msec() - started < seconds * 1000.0:
 		await RenderingServer.frame_post_draw
 	_camera.environment = _environment
 	for item in items:
 		if is_instance_valid(item.node):
 			item.node.queue_free()
+
+
+func _fit_3d(root: Node) -> void:
+	var bounds := AABB()
+	for part in PreloadItem.everything_in(root):
+		if part is GeometryInstance3D:
+			var box := (part as GeometryInstance3D).get_aabb()
+			if part is GPUParticles3D or part is CPUParticles3D:
+				# They fly further than they say
+				box = box.merge(AABB(Vector3.ONE * -2.0, Vector3.ONE * 4.0))
+			box = (part as GeometryInstance3D).global_transform * box
+			bounds = box if bounds.size == Vector3.ZERO else bounds.merge(box)
+	var radius := maxf(bounds.size.length() * 0.5, 0.1)
+	var distance := radius * 1.1 / sin(deg_to_rad(_camera.fov * 0.5))
+	_camera.far = maxf(distance + radius * 2.0, 100.0)
+	_camera.look_at_from_position(bounds.get_center() + Vector3(0.4, 0.4, 1.0).normalized() * distance, bounds.get_center())
+
+
+func _fit_2d(root: Node) -> void:
+	var bounds := Rect2()
+	for part in PreloadItem.everything_in(root):
+		var box := Rect2()
+		if part is Control:
+			box = (part as Control).get_global_rect()
+		elif part is TileMapLayer:
+			# These have already been shrunk to fit
+			box = Rect2(Vector2.ZERO, SIZE)
+		elif part is Sprite2D or part is AnimatedSprite2D:
+			box = (part as Node2D).global_transform * (Rect2(-32.0, -32.0, 64.0, 64.0) if part is AnimatedSprite2D
+					else (part as Sprite2D).get_rect())
+		elif part is Node2D:
+			box = (part as Node2D).global_transform * Rect2(-100.0, -100.0, 200.0, 200.0)
+		if box.has_area():
+			bounds = bounds.merge(box) if bounds.has_area() else box
+	if !bounds.has_area():
+		return
+	var room := Vector2(_view.size)
+	var fit := minf(minf(room.x / bounds.size.x, room.y / bounds.size.y) * 0.9, 6.0)
+	_view.canvas_transform = Transform2D(0.0, Vector2.ONE * fit, 0.0, room * 0.5 - bounds.get_center() * fit)
 
 
 func _make_view() -> SubViewport:

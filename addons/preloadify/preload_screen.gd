@@ -15,6 +15,11 @@ signal done
 ## The shortest time the screen stays up, in seconds
 @export var shortest_time := 1.0
 @export var fade_time := 0.4
+@export_group("Debug")
+## Shows each asset up close as it's drawn, and how many shaders it built. Exported release builds ignore it.
+@export var debug_view := false
+## How long each thing stays in view, in seconds
+@export_range(0.0, 5.0, 0.05, "or_greater") var debug_seconds := 0.3
 
 var _target := 0.0
 
@@ -40,6 +45,10 @@ func _run() -> void:
 	var next := PreloadEntry.create(next_scene).get_asset_path() if next_scene != "" else ""
 	var job := Preloadify.start(list, PackedStringArray([next]) if next != "" else PackedStringArray())
 	job.progressed.connect(_on_progressed)
+	if debug_view and OS.is_debug_build():
+		job.debug = true
+		job.debug_seconds = debug_seconds
+		_screen.add_child(PreloadDebugView.new(job))
 	await job.finished
 	while _bar.value < 0.99 or Time.get_ticks_msec() - started < shortest_time * 1000.0:
 		await get_tree().process_frame

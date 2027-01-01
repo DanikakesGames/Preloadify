@@ -24,6 +24,19 @@ add_child(screen)
 await screen.done
 ```
 
+## Watch it preload
+
+Turn on **Debug View** in the screen's **Debug** group to see each asset up close as it's drawn, next to a list of how
+many shaders each one built. The same list is printed to the Output panel, so you can read it afterwards.
+
+![The debug view, showing an effect and how many shaders each asset built](../assets/debug-view.png)
+
+It's handy for checking that everything shows up the way it does in your game, and for finding rows that build nothing
+and could come off the list. Assets that share a shader only count it once, for whichever comes first.
+
+**Debug Seconds** is how long each thing stays in view. The debug view makes loading slower, so exported release builds
+ignore it. The Compatibility renderer doesn't count shaders, so there you'll always see 0.
+
 ## Your own screen
 
 One line is enough if you don't need a progress bar:

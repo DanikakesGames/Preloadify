@@ -19,6 +19,10 @@ Returned by `start()`. It frees itself when it's done.
 | `progressed(ratio, asset)` | Signal. `ratio` goes from 0 to 1, `asset` is the file it's on |
 | `finished` | Signal. Everything is ready |
 | `failed` | The files that couldn't be loaded |
+| `debug` | Draws one thing at a time, up close. Set it right after `start()` |
+| `debug_seconds` | How long each thing stays in view when `debug` is on |
+| `drawing(asset)` | Signal. Sent before each thing is drawn when `debug` is on |
+| `get_picture()` | A texture of what's being drawn |
 
 ## PreloadList
 

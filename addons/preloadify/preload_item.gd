@@ -163,13 +163,13 @@ static func _add_scene(items: Array[PreloadItem], scene: PackedScene, entry: Pre
 			root.free()
 			root = inside
 		var drawn := {}
-		for part in _everything_in(root):
+		for part in everything_in(root):
 			_quieten(part, entry.run_scripts)
 			_dress(part, look, drawn)
 		items.append(PreloadItem.new(root))
 
 
-static func _everything_in(root: Node) -> Array[Node]:
+static func everything_in(root: Node) -> Array[Node]:
 	var all: Array[Node] = [root]
 	all.append_array(root.find_children("*", "", true, false))
 	return all
@@ -260,7 +260,7 @@ static func _keep_mesh(mesh: Mesh) -> void:
 
 ## Called once the node is in the hidden view
 func shown() -> void:
-	for part in _everything_in(node):
+	for part in everything_in(node):
 		if part is TileMapLayer:
 			_fit_tiles(part)
 		elif part is CanvasItem:
