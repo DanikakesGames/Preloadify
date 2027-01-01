@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="PreloadList" load_steps=10 format=3]
+[ext_resource type="Script" path="res://addons/preloadify/preload_list.gd" id="list"]
+[ext_resource type="Script" path="res://addons/preloadify/preload_entry.gd" id="entry"]
+[ext_resource type="Material" path="res://demo/effects/highlight.tres" id="high"]
+[ext_resource type="Environment" path="res://demo/environment.tres" id="env"]
+
+[sub_resource type="Resource" id="blob"]
+script = ExtResource("entry")
+asset = "res://demo/effects/blob.tscn"
+with_overlays = true
+
+[sub_resource type="Resource" id="sparks_3d"]
+script = ExtResource("entry")
+asset = "res://demo/effects/sparks_3d.tscn"
+
+[sub_resource type="Resource" id="sparks_2d"]
+script = ExtResource("entry")
+asset = "res://demo/effects/sparks_2d.tscn"
+
+[sub_resource type="Resource" id="badge"]
+script = ExtResource("entry")
+asset = "res://demo/effects/badge.tscn"
+
+[sub_resource type="Resource" id="shiny"]
+script = ExtResource("entry")
+asset = "res://demo/effects/shiny.tscn"
+run_scripts = true
+
+[resource]
+script = ExtResource("list")
+entries = Array[ExtResource("entry")]([SubResource("blob"), SubResource("sparks_3d"), SubResource("sparks_2d"), SubResource("badge"), SubResource("shiny")])
+overlays = Array[Material]([ExtResource("high")])
+environment = ExtResource("env")

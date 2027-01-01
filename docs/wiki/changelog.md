@@ -1,0 +1,8 @@
+# Changelog
+
+## 1.0.0
+
+- **First release.** Load assets and build their shaders behind a loading screen, in 2D and 3D
+- **Preload lists.** Drop files and folders on a list in the Inspector, with options for each one
+- **Scan Project.** Finds the particles, shaders, materials and scenes worth adding
+- **Loading screen.** A ready-made screen that opens your next scene, or a progress signal for your own

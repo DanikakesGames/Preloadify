@@ -1,0 +1,96 @@
+# Documentation site for Preloadify.
+site_name: Preloadify
+site_description: Load your Godot game's effects and build their shaders behind a loading screen, for fewer hitches in play.
+site_url: https://preloadify.danikakes.dev/
+copyright: >-
+  Copyright &copy; 2026 Danikakes. Preloadify is released under the MIT Licence
+  (<a href="/reference/license/">Licence and trademarks</a>).
+  Godot is a trademark of the Godot Foundation. Preloadify is not affiliated with or endorsed by the Godot Foundation.
+
+docs_dir: docs/wiki
+site_dir: build/site # keep build/ out of git and out of any release zip
+
+theme:
+  name: material
+  custom_dir: docs/overrides # adds "More plugins" to the header
+  logo: assets/logo.svg      # white, on the gradient header
+  favicon: assets/favicon.svg # lavender, so it shows on light and dark tabs
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.highlight
+    - content.code.copy
+  palette:
+    # Dark by default. The toggle switches to light and remembers the choice.
+    - scheme: slate
+      primary: custom # lavender, in stylesheets/danikakes.css
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+    - scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+
+# Share links for each release, with a preview card for Discord and other sites: /changelog/<version>/
+hooks:
+  - docs/hooks/changelog_share.py
+
+plugins:
+  - search
+  # Click a screenshot to see it large: zoom, and arrows or swipe through the page's images.
+  - glightbox:
+      touchNavigation: true
+      loop: false
+      effect: zoom
+      zoomable: true
+      draggable: true
+      auto_caption: true # the image's alt text
+
+extra_css:
+  - stylesheets/danikakes.css # the Danikakes design language, shared with danikakes.dev
+  - stylesheets/extra.css     # styles only this plugin needs
+
+extra:
+  social:
+    - icon: material/home
+      link: https://danikakes.dev/
+      name: More plugins at danikakes.dev
+    - icon: material/storefront
+      link: https://www.fab.com/sellers/Danikakes
+      name: Danikakes on Fab
+    - icon: fontawesome/brands/discord
+      link: https://discord.gg/vKyVXppN75
+      name: Discord
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.keys
+
+nav:
+  - Home: index.md
+  - Getting started:
+      - Installation: getting-started/installation.md
+      - Your first steps: getting-started/first-steps.md
+  - Guides:
+      - Choosing what to preload: guides/choosing.md
+      - Loading screens: guides/loading-screens.md
+      - Matching your game's look: guides/looks.md
+  - Reference:
+      - Scripting API: reference/api.md
+      - Troubleshooting: reference/troubleshooting.md
+      - Licence and trademarks: reference/license.md
+  - About:
+      - About Preloadify: about.md
+      - Changelog: changelog.md

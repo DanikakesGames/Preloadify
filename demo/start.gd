@@ -1,0 +1,16 @@
+extends Control
+## Opens the demo with or without preloading, to compare the two
+
+const GAME := "res://demo/demo.tscn"
+
+
+func _on_with_pressed() -> void:
+	var screen: PreloadScreen = load("res://addons/preloadify/preload_screen.tscn").instantiate()
+	screen.list = load("res://demo/preload_list.tres")
+	screen.next_scene = GAME
+	screen.show_asset_names = true
+	add_child(screen)
+
+
+func _on_without_pressed() -> void:
+	get_tree().change_scene_to_file(GAME)
