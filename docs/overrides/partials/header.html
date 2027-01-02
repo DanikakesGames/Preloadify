@@ -1,4 +1,4 @@
-{#- Material's header with a "More plugins" link to danikakes.dev after search. Based on
+{#- Material's header with a "More from Danikakes" link to danikakes.dev after search. Based on
     mkdocs-material 9.8.0 (partials/header.html); recheck it when the theme is upgraded. -#}
 {% set class = "md-header" %}
 {% if "navigation.tabs.sticky" in features %}
@@ -54,9 +54,9 @@
         {% include "partials/search.html" %}
       {% endif %}
     {% endif %}
-    <a class="dk-more" href="https://danikakes.dev/" title="More plugins at danikakes.dev">
+    <a class="dk-more" href="https://danikakes.dev/" title="More from Danikakes">
       {% include ".icons/material/puzzle.svg" %}
-      <span>More plugins</span>
+      <span>More from Danikakes</span>
     </a>
     {% if config.repo_url %}
       <div class="md-header__source">

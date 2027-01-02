@@ -12,7 +12,7 @@ site_dir: build/site # keep build/ out of git and out of any release zip
 
 theme:
   name: material
-  custom_dir: docs/overrides # adds "More plugins" to the header
+  custom_dir: docs/overrides # adds "More from Danikakes" to the header
   logo: assets/logo.svg      # white, on the gradient header
   favicon: assets/favicon.svg # lavender, so it shows on light and dark tabs
   features:
@@ -59,7 +59,7 @@ extra:
   social:
     - icon: material/home
       link: https://danikakes.dev/
-      name: More plugins at danikakes.dev
+      name: More from Danikakes
     - icon: material/storefront
       link: https://www.fab.com/sellers/Danikakes
       name: Danikakes on Fab

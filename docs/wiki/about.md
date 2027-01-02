@@ -6,4 +6,4 @@ plugin.
 
 If your game hitches the first time something explodes, sparkles or spawns, I hope it helps yours too.
 
-Made by Danikakes. More plugins at [danikakes.dev](https://danikakes.dev/).
+Made by Danikakes. More plugins and games at [danikakes.dev](https://danikakes.dev/).

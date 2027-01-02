@@ -118,7 +118,7 @@
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
 }
 
-/* "More plugins" in the header: a white pill on the gradient, linking to danikakes.dev. Icon only on
+/* "More from Danikakes" in the header: a white pill on the gradient, linking to danikakes.dev. Icon only on
    phones. */
 .dk-more {
   display: flex;
